@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Reader – read and understand books with AI</title>
+<meta name="description" content="E-book reader for iPad and iPhone with an AI assistant: summarize, translate and explain any passage, or ask questions about the whole book.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav>
+    <a href="index.html" class="active">AI Reader</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="support.html">Support</a>
+    <a href="impressum.html">Impressum</a>
+  </nav>
+
+  <div class="hero">
+    <img src="icon.png" alt="AI Reader app icon">
+    <div>
+      <h1>AI Reader</h1>
+      <div class="muted">iPad · iPhone</div>
+    </div>
+  </div>
+
+  <div class="lang">
+    <button data-set="en">English</button>
+    <button data-set="de">Deutsch</button>
+  </div>
+
+  <section data-lang="en">
+    <p>Read EPUB, PDF and TXT books and understand them better with AI. Select a passage to summarize, translate or explain it – or ask a question and the AI searches the whole book for the answer.</p>
+    <div class="grid">
+      <div class="card"><b>Ask the whole book</b>The AI looks through chapters and finds the right passages for you.</div>
+      <div class="card"><b>Quick prompts</b>Summarize, Translate, Explain – one tap on selected text.</div>
+      <div class="card"><b>Highlights &amp; bookmarks</b>Five colours, page bookmarks and saved AI answers in one list.</div>
+      <div class="card"><b>iPad &amp; iPhone</b>Side-by-side AI on iPad, overlay on iPhone, iCloud sync between them.</div>
+      <div class="card"><b>Your AI service</b>OpenAI, Claude, Gemini, DeepSeek, Azure and many more – with your own key.</div>
+      <div class="card"><b>Wi-Fi transfer</b>Add books from your computer's browser.</div>
+    </div>
+  </section>
+
+  <section data-lang="de">
+    <p>Lies EPUB-, PDF- und TXT-Bücher und verstehe sie besser mit KI. Markiere eine Stelle, um sie zusammenzufassen, zu übersetzen oder erklären zu lassen – oder stelle eine Frage, und die KI durchsucht das ganze Buch nach der Antwort.</p>
+    <div class="grid">
+      <div class="card"><b>Frag das ganze Buch</b>Die KI sucht in den Kapiteln und findet die passenden Stellen.</div>
+      <div class="card"><b>Schnell-Prompts</b>Zusammenfassen, Übersetzen, Erklären – ein Tipp auf markierten Text.</div>
+      <div class="card"><b>Markierungen &amp; Lesezeichen</b>Fünf Farben, Seiten-Lesezeichen und gespeicherte KI-Antworten in einer Liste.</div>
+      <div class="card"><b>iPad &amp; iPhone</b>KI nebeneinander auf dem iPad, als Overlay auf dem iPhone, iCloud-Sync.</div>
+      <div class="card"><b>Dein KI-Dienst</b>OpenAI, Claude, Gemini, DeepSeek, Azure und viele mehr – mit eigenem Schlüssel.</div>
+      <div class="card"><b>WLAN-Übertragung</b>Bücher über den Browser am Computer hinzufügen.</div>
+    </div>
+  </section>
+
+  <!-- Replace the link after the app is live on the App Store -->
+  <a class="store" href="#">App Store – coming soon</a>
+
+  <footer>
+    © 2026 Tai Tran · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> · <a href="impressum.html">Impressum</a>
+  </footer>
+</main>
+<script>
+  // Language: saved choice, else the browser's language.
+  function setLang(code) {
+    document.querySelectorAll('[data-lang]').forEach(e => e.classList.toggle('show', e.dataset.lang === code));
+    document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.set === code));
+    document.documentElement.lang = code;
+    try { localStorage.setItem('lang', code); } catch (e) {}
+  }
+  document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.set));
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const browser = (navigator.language || 'en').slice(0, 2);
+  setLang(saved || (['de', 'vi'].includes(browser) ? browser : 'en'));
+</script>
+</body>
+</html>

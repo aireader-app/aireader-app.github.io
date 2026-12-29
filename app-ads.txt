@@ -1,0 +1,4 @@
+# app-ads.txt for AI Reader
+# After you create your AdMob account: AdMob › Apps › app-ads.txt › "How to set up app-ads.txt",
+# copy the line it shows (it contains your publisher ID) and replace the line below with it.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
