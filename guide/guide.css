@@ -1,0 +1,8 @@
+.guide figure{margin:20px auto;text-align:center}
+.guide figure img{width:100%;max-width:320px;border-radius:16px;border:1px solid var(--line);display:block;margin:0 auto}
+.guide figure.wide img{max-width:100%}
+.guide figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:520px;margin-left:auto;margin-right:auto}
+.guide .toc{background:var(--card);border-radius:14px;padding:16px 16px 16px 40px;columns:2;column-gap:32px}
+.guide .toc li{break-inside:avoid}
+.guide h2{scroll-margin-top:16px;border-top:1px solid var(--line);padding-top:28px}
+@media (max-width:560px){.guide .toc{columns:1}}
