@@ -3,84 +3,199 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Reader – read and understand books with AI</title>
-<meta name="description" content="E-book reader for iPad and iPhone with an AI assistant: summarize, translate and explain any passage, or ask questions about the whole book.">
+<title>AI Reader – Ask Your Books</title>
+<meta name="description" content="Read EPUB, PDF and TXT books on iPhone and iPad and understand them better with AI: summarize, translate, explain – or ask the whole book.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<style>
+  /* Home page only – Apple-Developer-style layout */
+  body.home { background: #f5f5f7; }
+  @media (prefers-color-scheme: dark) { body.home { background: #000; } }
+  .bar { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.8); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); }
+  @media (prefers-color-scheme: dark) { .bar { background: rgba(22,22,23,.8); } }
+  .bar-in { max-width: 1180px; margin: 0 auto; padding: 0 22px; height: 52px; display: flex; align-items: center; gap: 28px; font-size: 14px; }
+  .bar-in .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); text-decoration: none; margin-right: auto; font-size: 17px; }
+  .bar-in .brand img { width: 26px; height: 26px; border-radius: 6px; }
+  .bar-in a { color: var(--text); text-decoration: none; opacity: .8; }
+  .bar-in a:hover { opacity: 1; }
+  .bar-in .links { display: contents; }
+  .bar-in .brand { white-space: nowrap; }
+  .bar-in .lang { margin: 0; }
+  .bar-in .lang button { padding: 4px 10px; font-size: 12px; }
+  @media (max-width: 640px) { .bar-in { gap: 14px; } .bar-in .links { display: none; } }
+
+  /* Video carousel */
+  .stage { overflow: hidden; padding: 28px 0 0; }
+  .track { display: flex; gap: 20px; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .slide { flex: 0 0 min(1120px, 88vw); height: min(620px, 72vh); border-radius: 28px; overflow: hidden; position: relative; cursor: pointer;
+           background: linear-gradient(180deg, #f4a259 0%, #ec6f2d 55%, #e0561f 100%); opacity: .45; transition: opacity .6s; }
+  .slide.on { opacity: 1; cursor: default; }
+  .slide video { position: absolute; inset: 0 0 92px 0; width: 100%; height: calc(100% - 92px); object-fit: contain; }
+  .cap { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; display: flex; align-items: center; gap: 16px; padding: 0 32px; color: #fff;
+         background: linear-gradient(0deg, rgba(0,0,0,.28), rgba(0,0,0,0)); }
+  .pill { background: #fff; color: #1d1d1f; border: 0; border-radius: 999px; padding: 10px 18px; font: 600 15px -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
+  .cap b { font-size: 21px; white-space: nowrap; }
+  .cap span { font-size: 17px; opacity: .92; }
+  @media (max-width: 700px) { .cap { padding: 0 16px; gap: 10px; } .cap b { font-size: 15px; white-space: normal; } .cap > span { display: none; } .pill { padding: 8px 12px; font-size: 13px; } }
+  @media (max-width: 640px) { .intro h1 { font-size: 34px; } .intro p { font-size: 18px; } h2.sec { font-size: 26px; } .card2 { flex-basis: 260px; } }
+
+  .controls { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 22px 0 8px; }
+  .dots { display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,.06); border-radius: 999px; padding: 14px 20px; }
+  @media (prefers-color-scheme: dark) { .dots { background: rgba(255,255,255,.12); } }
+  .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--muted); border: 0; padding: 0; cursor: pointer; transition: width .3s; position: relative; overflow: hidden; }
+  .dot.on { width: 48px; background: rgba(128,128,128,.35); }
+  .dot i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--text); border-radius: 99px; }
+  .play { width: 50px; height: 50px; border-radius: 50%; border: 0; background: rgba(0,0,0,.06); cursor: pointer; display: grid; place-items: center; color: var(--text); }
+  @media (prefers-color-scheme: dark) { .play { background: rgba(255,255,255,.12); } }
+  .play svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* Sections */
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+  .intro { display: flex; gap: 40px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 56px 0 24px; }
+  .intro h1 { font-size: 48px; letter-spacing: -.5px; margin: 0 0 12px; }
+  .intro p { font-size: 21px; color: var(--muted); max-width: 640px; margin: 0; }
+  .btn { display: inline-block; background: var(--text); color: var(--bg); padding: 14px 24px; border-radius: 999px; text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .btn.light { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  h2.sec { font-size: 32px; margin: 48px 0 24px; }
+  .row { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 8px; scrollbar-width: none; }
+  .row::-webkit-scrollbar { display: none; }
+  .card2 { flex: 0 0 300px; min-height: 290px; scroll-snap-align: start; background: var(--bg); border-radius: 20px; padding: 26px 24px; display: flex; flex-direction: column; }
+  @media (prefers-color-scheme: dark) { .card2 { background: #1c1c1e; } }
+  .card2 svg { width: 40px; height: 40px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 26px; }
+  .card2 > b { font-size: 21px; line-height: 1.25; margin-bottom: 14px; color: var(--text); }
+  .card2 > span { color: var(--muted); font-size: 16px; }
+  .card2 .tag { margin-top: auto; padding-top: 20px; font-size: 13px; color: var(--muted); }
+  .rowfoot { display: flex; justify-content: space-between; align-items: center; margin: 24px 0 0; }
+  .arrows { display: flex; gap: 12px; }
+  .arrows button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(0,0,0,.08); color: var(--text); font-size: 20px; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .arrows button { background: rgba(255,255,255,.14); } }
+  body.home footer { max-width: 1180px; margin: 56px auto 0; padding: 20px 22px 40px; }
+  [data-lang] { display: none; }
+  [data-lang].show { display: revert; }
+  .cap [data-lang].show { display: inline; }
+</style>
 </head>
-<body>
-<main>
-  <nav>
-    <a href="index.html" class="active">AI Reader</a>
+<body class="home">
+
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="index.html"><img src="icon.png" alt="">AI Reader</a>
+  <span class="links">
     <a href="guide.html">Guide</a>
-    <a href="privacy.html">Privacy</a>
     <a href="support.html">Support</a>
-    <a href="impressum.html">Impressum</a>
-  </nav>
-
-  <div class="hero">
-    <img src="icon.png" alt="AI Reader app icon">
-    <div>
-      <h1>AI Reader</h1>
-      <div class="muted">iPad · iPhone</div>
-    </div>
-  </div>
-
+    <a href="privacy.html">Privacy</a>
+  </span>
   <div class="lang">
-    <button data-set="en">English</button>
-    <button data-set="de">Deutsch</button>
+    <button data-set="en">EN</button>
+    <button data-set="de">DE</button>
   </div>
+</div></header>
 
-  <section data-lang="en">
-    <p>Read EPUB, PDF and TXT books and understand them better with AI. Select a passage to summarize, translate or explain it – or ask a question and the AI searches the whole book for the answer.</p>
-    <div class="grid">
-      <div class="card"><b>Ask the whole book</b>The AI looks through chapters and finds the right passages for you.</div>
-      <div class="card"><b>Quick prompts</b>Summarize, Translate, Explain – one tap on selected text.</div>
-      <div class="card"><b>Highlights &amp; bookmarks</b>Five colours, page bookmarks and saved AI answers in one list.</div>
-      <div class="card"><b>iPad &amp; iPhone</b>Side-by-side AI on iPad, overlay on iPhone, iCloud sync between them.</div>
-      <div class="card"><b>Your AI service</b>OpenAI, Claude, Gemini, DeepSeek, Azure and many more – with your own key.</div>
-      <div class="card"><b>Wi-Fi transfer</b>Add books from your computer's browser.</div>
+<!-- Video carousel: one video at a time, the next one peeks in -->
+<section class="stage" aria-label="App previews">
+  <div class="track" id="track">
+    <div class="slide on">
+      <video src="videos/AI-Reader-iPhone-Preview-30s.mp4#t=0.1" muted playsinline preload="metadata"></video>
+      <div class="cap">
+        <button class="pill" data-sound>
+          <span data-lang="en">Watch with sound</span><span data-lang="de">Mit Ton ansehen</span>
+        </button>
+        <b><span data-lang="en">AI Reader on iPhone</span><span data-lang="de">AI Reader auf dem iPhone</span></b>
+        <span><span data-lang="en">• Summarize, translate and explain any passage.</span><span data-lang="de">• Jede Stelle zusammenfassen, übersetzen, erklären.</span></span>
+      </div>
     </div>
-  </section>
-
-  <section data-lang="de">
-    <p>Lies EPUB-, PDF- und TXT-Bücher und verstehe sie besser mit KI. Markiere eine Stelle, um sie zusammenzufassen, zu übersetzen oder erklären zu lassen – oder stelle eine Frage, und die KI durchsucht das ganze Buch nach der Antwort.</p>
-    <div class="grid">
-      <div class="card"><b>Frag das ganze Buch</b>Die KI sucht in den Kapiteln und findet die passenden Stellen.</div>
-      <div class="card"><b>Schnell-Prompts</b>Zusammenfassen, Übersetzen, Erklären – ein Tipp auf markierten Text.</div>
-      <div class="card"><b>Markierungen &amp; Lesezeichen</b>Fünf Farben, Seiten-Lesezeichen und gespeicherte KI-Antworten in einer Liste.</div>
-      <div class="card"><b>iPad &amp; iPhone</b>KI nebeneinander auf dem iPad, als Overlay auf dem iPhone, iCloud-Sync.</div>
-      <div class="card"><b>Dein KI-Dienst</b>OpenAI, Claude, Gemini, DeepSeek, Azure und viele mehr – mit eigenem Schlüssel.</div>
-      <div class="card"><b>WLAN-Übertragung</b>Bücher über den Browser am Computer hinzufügen.</div>
+    <div class="slide">
+      <video src="videos/AI-Reader-iPad-Preview-30s.mp4#t=0.1" muted playsinline preload="metadata"></video>
+      <div class="cap">
+        <button class="pill" data-sound>
+          <span data-lang="en">Watch with sound</span><span data-lang="de">Mit Ton ansehen</span>
+        </button>
+        <b><span data-lang="en">AI Reader on iPad</span><span data-lang="de">AI Reader auf dem iPad</span></b>
+        <span><span data-lang="en">• The AI right next to your book.</span><span data-lang="de">• Die KI direkt neben dem Buch.</span></span>
+      </div>
     </div>
-  </section>
-  <section class="previews">
-    <style>
-      .previews{display:flex;gap:20px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:32px 0}
-      .previews figure{margin:0;text-align:center}
-      .previews video{display:block;border-radius:22px;border:1px solid var(--line);background:#000}
-      .previews .phone video{width:240px}
-      .previews .pad video{width:420px;max-width:100%}
-      .previews figcaption{font-size:14px;color:var(--muted);margin-top:8px}
-    </style>
-    <figure class="phone">
-      <video src="videos/AI-Reader-iPhone-Preview-30s.mp4#t=0.1" autoplay muted loop playsinline controls preload="metadata"></video>
-      <figcaption>iPhone</figcaption>
-    </figure>
-    <figure class="pad">
-      <video src="videos/AI-Reader-iPad-Preview-30s.mp4#t=0.1" autoplay muted loop playsinline controls preload="metadata"></video>
-      <figcaption>iPad</figcaption>
-    </figure>
+  </div>
+  <div class="controls">
+    <div class="dots" id="dots"></div>
+    <button class="play" id="play" aria-label="Pause"></button>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="intro">
+    <div>
+      <h1><span data-lang="en">Read books. Ask them anything.</span><span data-lang="de">Bücher lesen. Alles fragen.</span></h1>
+      <p data-lang="en">Read EPUB, PDF and TXT books and understand them better with AI. Select a passage to summarize, translate or explain it – or ask a question and the AI searches the whole book for the answer.</p>
+      <p data-lang="de">Lies EPUB-, PDF- und TXT-Bücher und verstehe sie besser mit KI. Markiere eine Stelle, um sie zusammenzufassen, zu übersetzen oder erklären zu lassen – oder stelle eine Frage, und die KI durchsucht das ganze Buch nach der Antwort.</p>
+    </div>
+    <!-- Replace the link after the app is live on the App Store -->
+    <a class="btn store" href="#"><span data-lang="en">App Store – coming soon</span><span data-lang="de">App Store – bald verfügbar</span></a>
   </section>
 
+  <h2 class="sec"><span data-lang="en">What you can do</span><span data-lang="de">Was du tun kannst</span></h2>
+  <div class="row" id="row">
+    <div class="card2">
+      <svg viewBox="0 0 24 24"><path d="M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-5a2 2 0 0 0-2 2"/><circle cx="17.5" cy="14.5" r="3"/><path d="m20 17 2 2"/></svg>
+      <b><span data-lang="en">Ask the whole book</span><span data-lang="de">Frag das ganze Buch</span></b>
+      <span data-lang="en">The AI looks through the chapters and finds the right passages for you.</span>
+      <span data-lang="de">Die KI sucht in den Kapiteln und findet die passenden Stellen.</span>
+      <div class="tag">AI · Chat</div>
+    </div>
+    <div class="card2">
+      <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
+      <b><span data-lang="en">Quick prompts</span><span data-lang="de">Schnell-Prompts</span></b>
+      <span data-lang="en">Summarize, Translate, Explain – one tap on selected text. Add your own.</span>
+      <span data-lang="de">Zusammenfassen, Übersetzen, Erklären – ein Tipp auf markierten Text. Eigene hinzufügen.</span>
+      <div class="tag">AI · Selection</div>
+    </div>
+    <div class="card2">
+      <svg viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z"/></svg>
+      <b><span data-lang="en">Highlights &amp; bookmarks</span><span data-lang="de">Markierungen &amp; Lesezeichen</span></b>
+      <span data-lang="en">Five colours, page bookmarks and saved AI answers in one searchable list.</span>
+      <span data-lang="de">Fünf Farben, Seiten-Lesezeichen und gespeicherte KI-Antworten in einer Liste.</span>
+      <div class="tag">Reading</div>
+    </div>
+    <div class="card2">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="16" rx="2"/><rect x="17" y="8" width="5" height="12" rx="1.5"/><path d="M7 17h4"/></svg>
+      <b><span data-lang="en">iPad &amp; iPhone</span><span data-lang="de">iPad &amp; iPhone</span></b>
+      <span data-lang="en">The AI side by side on iPad, as an overlay on iPhone.</span>
+      <span data-lang="de">Die KI nebeneinander auf dem iPad, als Overlay auf dem iPhone.</span>
+      <div class="tag">Layout</div>
+    </div>
+    <div class="card2">
+      <svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 8a4 4 0 0 1-.5 10z"/><path d="M10 13l2-2 2 2M12 11v5"/></svg>
+      <b><span data-lang="en">iCloud sync</span><span data-lang="de">iCloud-Sync</span></b>
+      <span data-lang="en">Books, positions, highlights and chats stay the same on all your devices.</span>
+      <span data-lang="de">Bücher, Leseposition, Markierungen und Chats auf allen Geräten gleich.</span>
+      <div class="tag">iCloud</div>
+    </div>
+    <div class="card2">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+      <b><span data-lang="en">Your AI service</span><span data-lang="de">Dein KI-Dienst</span></b>
+      <span data-lang="en">OpenAI, Claude, Gemini, DeepSeek or Azure – with your own key. No account.</span>
+      <span data-lang="de">OpenAI, Claude, Gemini, DeepSeek oder Azure – mit eigenem Schlüssel. Kein Konto.</span>
+      <div class="tag">Privacy</div>
+    </div>
+    <div class="card2">
+      <svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1"/></svg>
+      <b><span data-lang="en">Wi-Fi transfer</span><span data-lang="de">WLAN-Übertragung</span></b>
+      <span data-lang="en">Drop books from your computer's browser straight into the app.</span>
+      <span data-lang="de">Bücher im Browser am Computer direkt in die App ziehen.</span>
+      <div class="tag">Import</div>
+    </div>
+  </div>
+  <div class="rowfoot">
+    <a class="btn light" href="guide.html"><span data-lang="en">Read the guide</span><span data-lang="de">Zur Anleitung</span></a>
+    <div class="arrows">
+      <button id="prev" aria-label="Back">‹</button>
+      <button id="next" aria-label="More">›</button>
+    </div>
+  </div>
+</div>
 
-  <!-- Replace the link after the app is live on the App Store -->
-  <a class="store" href="#">App Store – coming soon</a>
+<footer>
+  © 2026 Tai Tran · <a href="guide.html">Guide</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> · <a href="impressum.html">Impressum</a>
+</footer>
 
-  <footer>
-    © 2026 Tai Tran · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> · <a href="impressum.html">Impressum</a>
-  </footer>
-</main>
 <script>
   // Language: saved choice, else the browser's language.
   function setLang(code) {
@@ -92,8 +207,65 @@
   document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.set));
   let saved = null;
   try { saved = localStorage.getItem('lang'); } catch (e) {}
-  const browser = (navigator.language || 'en').slice(0, 2);
-  setLang(saved || (['de', 'vi'].includes(browser) ? browser : 'en'));
+  setLang(saved || ((navigator.language || 'en').startsWith('de') ? 'de' : 'en'));
+
+  // Carousel: only the active video plays; next video starts when it ends.
+  const track = document.getElementById('track');
+  const slides = [...track.children];
+  const vids = slides.map(s => s.querySelector('video'));
+  const dots = document.getElementById('dots');
+  const play = document.getElementById('play');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0, playing = !reduce;
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  const ICON_PLAY  = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  slides.forEach((s, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot'; d.setAttribute('aria-label', 'Video ' + (i + 1)); d.innerHTML = '<i></i>';
+    d.onclick = () => go(i); dots.appendChild(d);
+    s.addEventListener('click', e => { if (i !== cur) go(i); });
+  });
+  function layout() {
+    const w = slides[0].getBoundingClientRect().width + 20;
+    const offset = (innerWidth - slides[0].getBoundingClientRect().width) / 2;
+    track.style.transform = `translateX(${offset - cur * w}px)`;
+  }
+  function go(i) {
+    vids[cur].pause();
+    cur = i;
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    [...dots.children].forEach((d, k) => { d.classList.toggle('on', k === i); d.firstChild.style.width = '0'; });
+    layout();
+    vids[i].currentTime = 0;
+    if (playing) vids[i].play().catch(() => {});
+  }
+  function setPlaying(p) {
+    playing = p;
+    play.innerHTML = p ? ICON_PAUSE : ICON_PLAY;
+    play.setAttribute('aria-label', p ? 'Pause' : 'Play');
+    p ? vids[cur].play().catch(() => {}) : vids[cur].pause();
+  }
+  play.onclick = () => setPlaying(!playing);
+  vids.forEach((v, i) => {
+    v.addEventListener('timeupdate', () => {
+      if (i === cur && v.duration) dots.children[i].firstChild.style.width = (100 * v.currentTime / v.duration) + '%';
+    });
+    v.addEventListener('ended', () => go((i + 1) % vids.length));
+  });
+  document.querySelectorAll('[data-sound]').forEach((b, i) => b.onclick = e => {
+    e.stopPropagation();
+    if (i !== cur) go(i);
+    vids.forEach(v => v.muted = true);
+    vids[i].muted = false; vids[i].controls = true;
+    setPlaying(true);
+  });
+  addEventListener('resize', layout);
+  go(0); setPlaying(playing);
+
+  // Feature row arrows
+  const row = document.getElementById('row');
+  document.getElementById('prev').onclick = () => row.scrollBy({ left: -320 });
+  document.getElementById('next').onclick = () => row.scrollBy({ left: 320 });
 </script>
 </body>
 </html>
