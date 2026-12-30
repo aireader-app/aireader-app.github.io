@@ -1,2 +1,2 @@
 # app-ads.txt for AI Reader
-google.com, pub-3476859062712625, DIRECT, f08c47fec0942fa0
+google.com, pub-2044164443913036, DIRECT, f08c47fec0942fa0
